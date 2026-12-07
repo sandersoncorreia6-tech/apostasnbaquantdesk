@@ -1,0 +1,25 @@
+name: Atualizar NBA Quant Desk
+
+on:
+  schedule:
+    - cron: '0 13 * * *' # 10:00 no horário de Brasília (13:00 UTC)
+  workflow_dispatch:     # Permite clicar em um botão para rodar na hora
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar bibliotecas
+        run: pip install pandas numpy scikit-learn requests
+
+      - name: Coletar dados da ESPN e enviar para o Supabase
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: python atualizar_nba_espn.py
